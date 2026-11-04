@@ -1,0 +1,24 @@
+#Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+.venv/
+
+# Binary assets with potential licensing restrictions
+DS-DIGIT.TTF
+music.opus
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# IDE config
+.vscode/
+.idea/
+*.swp
+*.swo
