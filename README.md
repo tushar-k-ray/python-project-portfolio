@@ -20,8 +20,8 @@
 
 ```bash
 # 1. Clone the repository
-git clone https://codeberg.org/tushar-k-ray/python_project_broCode.git
-cd python_project_broCode
+git clone https://github.com/tushar-k-ray/python-project-portfolio.git
+cd python-project-portfolio
 
 # 2. Create and activate a virtual environment
 python3 -m venv .venv
@@ -150,7 +150,7 @@ python alarm_clock.py
 
 ## Author
 
-Built by [sharry](https://codeberg.org/sharry02) ([Tushar Kanti Ray](https://codeberg.org/tushar-k-ray)) — follow along at [Bro Code on YouTube](https://www.youtube.com/@BroCodez).
+Built by [Tushar Kanti Ray](https://github.com/tushar-k-ray) — follow along at [Bro Code on YouTube](https://www.youtube.com/@BroCodez).
 
 ---
 
