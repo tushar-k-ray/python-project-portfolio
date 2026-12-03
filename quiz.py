@@ -12,19 +12,24 @@ options = (
 
 answers = ("C", "C", "A")
 
-guesses = []
-score = 0
-for i in range(len(questions)):
-    print(questions[i])
-    for choice in options[i]:
-        print(choice)
-    guess = input("Enter your guess: ").upper()
-    guesses.append(guess)
-    if guess == answers[i]:
-        print("Correct Answer!")
-        score+=1
-    else:
-        print("Wrong Answer!")
+def main() -> None:
+    guesses = []
+    score = 0
+    for i in range(len(questions)):
+        print(questions[i])
+        for choice in options[i]:
+            print(choice)
+        guess = input("Enter your guess: ").upper()
+        guesses.append(guess)
+        if guess == answers[i]:
+            print("Correct Answer!")
+            score += 1
+        else:
+            print("Wrong Answer!")
 
-final_percentage = int((score / len(questions)) * 100)
-print(f"Your total score is {score}, you had {len(guesses)} guesses and your final percentage is {final_percentage}%")
+    final_percentage = int((score / len(questions)) * 100)
+    print(f"Your total score is {score}, you had {len(guesses)} guesses and your final percentage is {final_percentage}%")
+
+
+if __name__ == "__main__":
+    main()

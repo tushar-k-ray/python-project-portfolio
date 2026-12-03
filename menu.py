@@ -5,23 +5,24 @@ menu = {
     "soda": 2.50
 }
 
-cart = []
-print("========MENU========")
-for i in menu:
-    print(f"{i}: ${menu[i]}")
-while True:
+def main() -> None:
+    cart = []
+    print("========MENU========")
+    for item, price in menu.items():
+        print(f"{item}: ${price:.2f}")
 
-    food = input("Enter food to add in cart(q to quit): ").lower()
-    if food!='q':
+    while True:
+        food = input("Enter food to add in cart(q to quit): ").strip().lower()
+        if food == 'q':
+            break
         if food in menu:
             cart.append(food)
         else:
             print("Enter valid food item!")
-    else:
-        break
 
-final_bill = 0
-for i in cart:
-    final_bill += menu[i]
+    final_bill = sum(menu[item] for item in cart)
+    print(f"The final bill is ${final_bill:.2f}")
 
-print(f"The final bill is {final_bill}")
+
+if __name__ == "__main__":
+    main()

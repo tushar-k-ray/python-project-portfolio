@@ -4,16 +4,40 @@ import time
 import pygame
 
 
-def set_alarm(alarm_time):
-    print(f"Alarm set for {alarm_time}")
+def parse_alarm_time(alarm_time: str) -> datetime.time | None:
+    """Parse an HH:MM:SS string into a time object, or return None if invalid."""
+    try:
+        return datetime.datetime.strptime(alarm_time.strip(), "%H:%M:%S").time()
+    except ValueError:
+        return None
+
+
+def next_alarm_datetime(
+    target_time: datetime.time, now: datetime.datetime | None = None
+) -> datetime.datetime:
+    """Return the next datetime matching target_time (today or tomorrow)."""
+    now = now or datetime.datetime.now()
+    target_dt = datetime.datetime.combine(now.date(), target_time)
+    if target_dt < now:
+        target_dt += datetime.timedelta(days=1)
+    return target_dt
+
+
+def set_alarm(alarm_time: str) -> None:
+    parsed_time = parse_alarm_time(alarm_time)
+    if parsed_time is None:
+        print("Invalid time format! Please use HH:MM:SS (e.g., 07:30:00).")
+        return
+
+    target_dt = next_alarm_datetime(parsed_time)
+    print(f"Alarm set for {target_dt.strftime('%H:%M:%S')}")
     sound_file = "music.opus"
-    is_running = True
 
-    while is_running:
-        current_time = datetime.datetime.now().strftime("%H:%M:%S")
-        print(current_time)
+    while True:
+        now = datetime.datetime.now()
+        print(now.strftime("%H:%M:%S"))
 
-        if current_time == alarm_time:
+        if now >= target_dt:
             print("WAKE UP!")
 
             try:
@@ -25,8 +49,7 @@ def set_alarm(alarm_time):
                     time.sleep(1)
             except pygame.error as e:
                 print(f"Error playing sound '{sound_file}': {e}")
-
-            is_running = False
+            break
 
         time.sleep(1)
 

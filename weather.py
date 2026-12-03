@@ -62,7 +62,7 @@ class WeatherApp(QWidget):
 
         self.setStyleSheet("""
             QLabel, QPushButton{
-                font-family: calibri;
+                font-family: calibri, sans-serif;
             }
             QLabel#city_label{
                 font-size: 25px;
@@ -80,7 +80,7 @@ class WeatherApp(QWidget):
             }
             QLabel#emoji_label{
                 font-size:80px;
-                font-family: Segoe UI emoji;
+                font-family: "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
             }
             QLabel#description_label{
                 font-size: 30px;
@@ -96,18 +96,23 @@ class WeatherApp(QWidget):
             self.display_error("API Key Missing:\nPlease set WEATHER_API_KEY in .env")
             return
 
-        city = self.city_input.text()
-        url = (
-            f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}"
-        )
+        city = self.city_input.text().strip()
+        if not city:
+            self.display_error("Input Error:\nPlease enter a city name")
+            return
+
+        url = "https://api.openweathermap.org/data/2.5/weather"
+        params = {"q": city, "appid": api_key}
 
         try:
-            response = requests.get(url)
+            response = requests.get(url, params=params, timeout=10)
             response.raise_for_status()
             data = response.json()
 
-            if data["cod"] == 200:
+            if data.get("cod") == 200:
                 self.display_weather(data)
+            else:
+                self.display_error("Unexpected response from weather service")
 
         except requests.exceptions.HTTPError as http_error:
             status_code = response.status_code if "response" in locals() else None
@@ -142,6 +147,9 @@ class WeatherApp(QWidget):
 
         except requests.exceptions.RequestException as req_error:
             self.display_error(f"Request Error:\n{req_error}")
+
+        except (ValueError, KeyError, IndexError, TypeError):
+            self.display_error("Data Error:\nInvalid response from weather service")
 
     def display_error(self, message):
         self.temperature_label.setStyleSheet("font-size: 30px")

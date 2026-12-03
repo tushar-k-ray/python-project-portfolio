@@ -1,6 +1,7 @@
 import sys
+import time
 
-from PyQt5.QtCore import Qt, QTime, QTimer
+from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtWidgets import (
     QApplication,
     QHBoxLayout,
@@ -14,7 +15,8 @@ from PyQt5.QtWidgets import (
 class Stopwatch(QWidget):
     def __init__(self) -> None:
         super().__init__()
-        self.time = QTime(0, 0, 0, 0)
+        self.elapsed_seconds = 0.0
+        self.start_timestamp = None
         self.time_label = QLabel("00:00:00.00", self)
         self.start_button = QPushButton("Start", self)
         self.stop_button = QPushButton("Stop", self)
@@ -43,7 +45,7 @@ class Stopwatch(QWidget):
             QPushButton, QLabel {
                 padding: 20px;
                 font-weight: bold;
-                font-family: calibri;
+                font-family: calibri, sans-serif;
             }
             QPushButton{
                 font-size: 50px;
@@ -61,26 +63,34 @@ class Stopwatch(QWidget):
         self.timer.timeout.connect(self.update_display)
 
     def start(self):
-        self.timer.start(10)
+        if not self.timer.isActive():
+            self.start_timestamp = time.monotonic() - self.elapsed_seconds
+            self.timer.start(10)
 
     def stop(self):
+        if self.timer.isActive() and self.start_timestamp is not None:
+            self.elapsed_seconds = time.monotonic() - self.start_timestamp
         self.timer.stop()
 
     def reset(self):
         self.timer.stop()
-        self.time = QTime(0, 0, 0, 0)
-        self.time_label.setText(self.format_time(self.time))
+        self.elapsed_seconds = 0.0
+        self.start_timestamp = None
+        self.time_label.setText(self.format_time(0.0))
 
-    def format_time(self, time):
-        hours = time.hour()
-        minutes = time.minute()
-        seconds = time.second()
-        milliseconds = time.msec() // 10
-        return f"{hours:02}:{minutes:02}:{seconds:02}.{milliseconds:02}"
+    def format_time(self, total_seconds: float) -> str:
+        total_centiseconds = int(total_seconds * 100)
+        centiseconds = total_centiseconds % 100
+        total_secs = total_centiseconds // 100
+        seconds = total_secs % 60
+        minutes = (total_secs // 60) % 60
+        hours = total_secs // 3600
+        return f"{hours:02}:{minutes:02}:{seconds:02}.{centiseconds:02}"
 
     def update_display(self):
-        self.time = self.time.addMSecs(10)
-        self.time_label.setText(self.format_time(self.time))
+        if self.start_timestamp is not None:
+            self.elapsed_seconds = time.monotonic() - self.start_timestamp
+        self.time_label.setText(self.format_time(self.elapsed_seconds))
 
 
 if __name__ == "__main__":
